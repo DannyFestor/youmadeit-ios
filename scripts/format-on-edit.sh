@@ -13,6 +13,11 @@ case "${file}" in
 esac
 
 cd "${root}" || exit 1
+if ! command -v mise > /dev/null; then
+    echo "format-on-edit: mise is not installed, so the edited file was not formatted" >&2
+    exit 1
+fi
+
 if ! output="$(mise exec -- swiftformat "${file}" --quiet 2>&1)"; then
     printf '%s\n' "${output}" >&2
     exit 2

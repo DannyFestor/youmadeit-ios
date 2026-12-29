@@ -58,7 +58,12 @@ The build is a clean build for the iOS Simulator, without code signing. Its full
 
 ### Format on edit
 
-A Claude Code `PostToolUse` hook (`.claude/settings.json`, running `scripts/format-on-edit.sh`) formats a file right after an agent edits or writes it, so an agent doesn't spend a gate run on formatting. It formats only the edited file, with the mise-pinned SwiftFormat and the repo's `.swiftformat`, the same as `make format-check`, so the two never disagree. SwiftFormat's own `--exclude` decides which files are skipped, so the hook leaves `build`, `.build` and, once its folder is excluded there, the generated contract client alone. A file outside the repo, a file that isn't `.swift` and a missing file are ignored. The hook builds nothing and runs no other gate; it takes about 0.1 seconds. When SwiftFormat can't parse the file, the hook exits 2 and the agent sees SwiftFormat's error.
+A Claude Code `PostToolUse` hook (`.claude/settings.json`, running `scripts/format-on-edit.sh`) formats a file right after an agent edits or writes it, so an agent doesn't spend a gate run on formatting. It formats only the edited file, with the mise-pinned SwiftFormat and the repo's `.swiftformat`, the same tool, version and config as `make format-check`.
+
+- SwiftFormat's own `--exclude` decides which files are skipped, so the hook leaves `build`, `.build` and, once its folder is excluded there, the generated contract client alone.
+- A file outside the repo, a file that isn't `.swift` and a missing file are ignored.
+- The hook builds nothing and runs no other gate, so it adds almost no delay.
+- When SwiftFormat can't parse the file, the hook exits 2 and the agent sees SwiftFormat's error. Without mise it exits 1 and says so.
 
 ### Gates in agent sessions
 
