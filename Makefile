@@ -17,9 +17,17 @@ format: ## Format every Swift file with SwiftFormat
 format-check: ## Fail on any Swift file SwiftFormat would change
 	@scripts/format-check.sh
 
+.PHONY: syntax-tests
+syntax-tests: ## Run the syntax checker's own tests
+	@scripts/syntax-tests.sh
+
+.PHONY: syntax-check
+syntax-check: ## Fail on doc or block comments and on control flow nested deeper than 5
+	@scripts/syntax-check.sh
+
 .PHONY: build
 build: ## Clean build with warnings as errors; the log stays in build/xcodebuild.log
 	@scripts/build.sh
 
 .PHONY: check
-check: xcode format-check build ## Run every quality gate, stopping at the first that fails
+check: xcode format-check syntax-tests syntax-check build ## Run every quality gate, stopping at the first that fails

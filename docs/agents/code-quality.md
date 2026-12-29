@@ -10,6 +10,8 @@ The checkable standard for the iOS client. It enforces the cross-repo rubric in 
 | --- | --- | --- |
 | Xcode | `make xcode` (`scripts/check-xcode.sh`) | the selected Xcode isn't the version `.xcode-version` pins |
 | Format | `make format-check` (`scripts/format-check.sh`) | a Swift file SwiftFormat would change |
+| Syntax checker tests | `make syntax-tests` (`scripts/syntax-tests.sh`) | a failing test of the checker |
+| Syntax checker | `make syntax-check` (`scripts/syntax-check.sh`) | a doc comment, a block comment, or control flow nested deeper than 5 |
 | Compiler | `make build` (`scripts/build.sh`) | any Swift or Clang warning or error in a clean build |
 
 ### Xcode
@@ -31,6 +33,16 @@ Every rule is on, with max width 100 and a 4-space indent. `--enable all` would 
 Any rule switched off later carries a one-line reason in `.swiftformat` and a row here.
 
 Xcode can't format on save, so run `make format` after editing in Xcode.
+
+### Syntax checker
+
+`SyntaxChecker/` is a local Swift package, in Swift 6 mode with warnings as errors, holding an executable (`syntax-checker`) built on swift-syntax, pinned to the exact version that matches the pinned Swift (604.0.0 for Swift 6.4), and its Swift Testing tests. It reads comments from swift-syntax's trivia, so a comment marker inside a string is never reported. It rejects:
+
+- Doc comments: `///` lines and `/** */` blocks.
+- Block comments: `/* */`.
+- Control flow (`if`, `guard`, `for`, `while`, `repeat`, `switch`, `do`) nested more than 5 deep within one function body. An `else if` chain counts as one level; a closure or a nested function starts its own count.
+
+Each finding prints `file:line: message`, and the message points to a rename or an extraction. The checker covers the app sources (`YouMadeIt`) and the package itself, and skips every directory named `build` or `.build`. A `--exclude <directory name>` argument skips a directory at any depth; the generated contract client's folder goes into `scripts/syntax-check.sh` once it exists. A path that doesn't exist, or no path at all, is an error (exit 2), so a mistyped path in the script can't make the gate pass on nothing. `make syntax-tests` runs the checker's tests first, then `make syntax-check` runs the checker.
 
 ### Compiler
 
