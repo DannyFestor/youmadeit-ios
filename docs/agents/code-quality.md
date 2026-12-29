@@ -10,9 +10,11 @@ The checkable standard for the iOS client. It enforces the cross-repo rubric in 
 | --- | --- | --- |
 | Xcode | `make xcode` (`scripts/check-xcode.sh`) | the selected Xcode isn't the version `.xcode-version` pins |
 | Format | `make format-check` (`scripts/format-check.sh`) | a Swift file SwiftFormat would change |
+| Lint | `make lint` (`scripts/lint.sh`) | any SwiftLint finding, with every rule on |
 | Syntax checker tests | `make syntax-tests` (`scripts/syntax-tests.sh`) | a failing test of the checker |
 | Syntax checker | `make syntax-check` (`scripts/syntax-check.sh`) | a doc comment, a block comment, or control flow nested deeper than 5 |
 | Compiler | `make build` (`scripts/build.sh`) | any Swift or Clang warning or error in a clean build |
+| Analyzer | `make analyze` (`scripts/analyze.sh`) | any SwiftLint analyzer finding, such as an unused declaration or import |
 
 ### Xcode
 
@@ -34,6 +36,34 @@ Any rule switched off later carries a one-line reason in `.swiftformat` and a ro
 
 Xcode can't format on save, so run `make format` after editing in Xcode.
 
+### Lint
+
+SwiftLint is the linter. `mise.toml` pins it to an exact version, and `.swiftlint.yml` holds the config. It starts as strict as it can be and only gets looser on purpose: every opt-in rule is on (`opt_in_rules: [all]`), strict mode is on, so a warning fails like an error, and there is no baseline. `make lint` runs `swiftlint lint` right after the format check. It covers every Swift file in the repo: the app sources, any local Swift package and the package manifests. The `build` and `.build` folders are excluded, and so will be the generated contract client once its folder exists. `cyclomatic_complexity` keeps its default threshold: a function scoring 11 fails.
+
+A rule is switched off only when SwiftFormat already covers it, or when it showed false positives or contradicts another enabled rule. Where an enabled rule contradicts SwiftFormat, the side SwiftFormat produces stays on. Each disabled rule carries a one-line reason in `.swiftlint.yml` and a row here. The rules that check the form of a comment and don't decide whether a comment may exist (`todo`, `comment_spacing`, `mark`, `period_spacing`, `file_header`) stay on. No enabled rule requires a comment.
+
+| Rule | Reason |
+| --- | --- |
+| `missing_docs` | it requires docs, and doc comments are not allowed in this repo |
+| `explicit_self` | SwiftFormat removes a redundant `self` |
+| `contrasted_opening_brace` | SwiftFormat puts an opening brace on the same line (`braces`) |
+| `explicit_acl`, `explicit_top_level_acl` | SwiftFormat removes an explicit `internal` (`redundantInternal`) |
+| `explicit_type_interface` | SwiftFormat removes an explicit type it can infer (`redundantType`, `propertyTypes`) |
+| `no_extension_access_modifier` | SwiftFormat moves access control onto the extension (`extensionAccessControl`) |
+| `trailing_comma` | SwiftFormat adds trailing commas (`trailingCommas`) |
+| `vertical_whitespace_between_cases` | SwiftFormat adds a blank line after a switch case only when it spans lines (`blankLineAfterSwitchCase`) |
+| `type_contents_order` | SwiftFormat orders declarations by visibility (`organizeDeclarations`) |
+| `attributes` | SwiftFormat places attributes (`wrapAttributes`), and its Swift Testing rule puts `@Test` on the function's line |
+| `indentation_width` | SwiftFormat aligns wrapped lines (`indent`, `wrapArguments`) |
+| `sorted_imports` | SwiftFormat sorts imports by module name, with their access level (`sortImports`) |
+| `modifier_order` | SwiftFormat orders modifiers (`modifierOrder`) |
+| `prefixed_toplevel_constant` | it reports correctly named constants in `main.swift` and `Package.swift`, where Swift naming has no `k` prefix |
+| `required_deinit` | it contradicts `no_empty_block`, which rejects the empty `deinit` it asks for |
+
+`opening_brace` stays on and ignores multiline statement conditions, function signatures and type headers, where SwiftFormat wraps the brace onto its own line (`wrapMultilineStatementBraces`).
+
+A finding is fixed in the code. When a rule is wrong for one spot, `swiftlint:disable` names one rule, at the narrowest scope (`swiftlint:disable:next`), with the reason after it. Review checks that each suppression names one rule and gives a reason. A rule that keeps being suppressed is a candidate for this table.
+
 ### Syntax checker
 
 `SyntaxChecker/` is a local Swift package, in Swift 6 mode with warnings as errors, holding an executable (`syntax-checker`) built on swift-syntax, pinned to the exact version that matches the pinned Swift (604.0.0 for Swift 6.4), and its Swift Testing tests. It reads comments from swift-syntax's trivia, so a comment marker inside a string is never reported. It rejects:
@@ -42,7 +72,7 @@ Xcode can't format on save, so run `make format` after editing in Xcode.
 - Block comments: `/* */`.
 - Control flow (`if`, `guard`, `for`, `while`, `repeat`, `switch`, `do`) nested more than 5 deep within one function body. An `else if` chain counts as one level; a closure or a nested function starts its own count.
 
-Each finding prints `file:line: message`, and the message points to a rename or an extraction. The checker covers the app sources (`YouMadeIt`) and the package itself, and skips every directory named `build` or `.build`. A `--exclude <directory name>` argument skips a directory at any depth; the generated contract client's folder goes into `scripts/syntax-check.sh` once it exists. A path that doesn't exist, or no path at all, is an error (exit 2), so a mistyped path in the script can't make the gate pass on nothing. `make syntax-tests` runs the checker's tests first, then `make syntax-check` runs the checker.
+Each finding prints `file:line: message`, and the message points to a rename or an extraction. The checker covers the app sources (`YouMadeIt`) and the package itself, and skips every directory named `build` or `.build`. A `--exclude <directory name>` argument skips a directory at any depth; the generated contract client's folder goes into `scripts/syntax-check.sh` once it exists. A path that doesn't exist, or no path at all, is an error (exit 66 or 64), so a mistyped path in the script can't make the gate pass on nothing. `make syntax-tests` runs the checker's tests first, then `make syntax-check` runs the checker.
 
 ### Compiler
 
@@ -55,6 +85,10 @@ The build settings live in the project file, `YouMadeIt.xcodeproj/project.xcproj
 - Default actor isolation is the main actor (`SWIFT_DEFAULT_ACTOR_ISOLATION`).
 
 The build is a clean build for the iOS Simulator, without code signing. Its full log stays in `build/xcodebuild.log`, where later gates read the compiler's view of the code.
+
+### Analyzer
+
+`make analyze` runs `swiftlint analyze` last, reading the compile gate's clean-build log (`build/xcodebuild.log`), so it never triggers a second build. It runs the analyzer rules: `unused_declaration` and `unused_import` (this repo's dead-code check, in place of Periphery, which is commercial), `capture_variable` and `typesafe_array_init`. `explicit_self` is off (see Lint). The analyzer reads the compiler's arguments from the log, so it covers the files the app's build compiles; the checker package isn't in that build and is covered by lint only. `make analyze` fails when the log is missing.
 
 ### Format on edit
 

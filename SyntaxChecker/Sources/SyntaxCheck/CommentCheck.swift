@@ -21,7 +21,7 @@ struct CommentCheck {
                 let line = converter.location(for: position).line
                 found.append(Finding(file: file, line: line, rule: rule))
             }
-            position = position + piece.sourceLength
+            position += piece.sourceLength
         }
         return found
     }

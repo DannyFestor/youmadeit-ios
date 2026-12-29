@@ -1,17 +1,5 @@
 import Foundation
 
-public struct MissingPathError: Error, Equatable, CustomStringConvertible {
-    public init(path: String) {
-        self.path = path
-    }
-
-    public let path: String
-
-    public var description: String {
-        "\(path): no such file or directory"
-    }
-}
-
 public enum SwiftFileDiscovery {
     public static func swiftFiles(
         in paths: [String],
@@ -46,7 +34,7 @@ public enum SwiftFileDiscovery {
 
         var found = [String]()
         for case let relativePath as String in entries {
-            let name = (relativePath as NSString).lastPathComponent
+            let name = URL(filePath: relativePath).lastPathComponent
             if excluded.contains(name) {
                 entries.skipDescendants()
             } else if isSwiftFile(name) {
