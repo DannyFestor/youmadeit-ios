@@ -1,0 +1,59 @@
+{
+  "default-configuration": "Release",
+  "configurations": [
+    "Debug",
+    "Release",
+  ],
+  "localizations": {
+    "development": "en",
+    "supported": [
+      "en",
+    ],
+  },
+  "files": [
+    { "kind": "folder", "path": "YouMadeIt", "target-membership": [ "YouMadeIt" ] },
+    {
+      "kind": "group",
+      "name": "Products",
+      "children": [
+        { "path": "<PRODUCTS>/YouMadeIt.app", "type": "wrapper.application" },
+      ],
+    },
+  ],
+  "targets": [
+    {
+      "name": "YouMadeIt",
+      "id": "target.YouMadeIt",
+      "product": "Products/YouMadeIt.app",
+      "product-type": "application",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
+        "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "app.youmadeit.ios",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SDKROOT": "iphoneos",
+        "TARGETED_DEVICE_FAMILY": "1",
+      },
+    },
+  ],
+  "build-settings": {
+    "GCC_TREAT_WARNINGS_AS_ERRORS": "YES",
+    "OTHER_SWIFT_FLAGS": "$(inherited) -enable-upcoming-feature ImmutableWeakCaptures",
+    "SWIFT_DEFAULT_ACTOR_ISOLATION": "MainActor",
+    "SWIFT_STRICT_MEMORY_SAFETY": "YES",
+    "SWIFT_TREAT_WARNINGS_AS_ERRORS": "YES",
+    "SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY": "YES",
+    "SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES": "YES",
+    "SWIFT_UPCOMING_FEATURE_INTERNAL_IMPORTS_BY_DEFAULT": "YES",
+    "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+    "SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT": "YES",
+    "SWIFT_VERSION": "6.0",
+  },
+}
