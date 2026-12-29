@@ -34,7 +34,7 @@ public enum SwiftFileDiscovery {
 
         var found = [String]()
         for case let relativePath as String in entries {
-            let name = URL(filePath: relativePath).lastPathComponent
+            let name = URL(filePath: relativePath, directoryHint: .notDirectory).lastPathComponent
             if excluded.contains(name) {
                 entries.skipDescendants()
             } else if isSwiftFile(name) {

@@ -4,6 +4,7 @@ strict: true
 opt_in_rules:
   - all
 
+# opt_in_rules: all leaves analyzer rules off. Upgrading SwiftLint means re-reading `swiftlint rules` and listing any new analyzer rule here.
 analyzer_rules:
   - capture_variable
   - typesafe_array_init
@@ -38,7 +39,9 @@ disabled_rules:
   - sorted_imports
   # SwiftFormat orders modifiers (modifierOrder).
   - modifier_order
-  # It reports correctly named constants in main.swift and Package.swift, where Swift naming has no k prefix.
+  # SwiftFormat removes a raw value that repeats the case name (redundantRawValues).
+  - explicit_enum_raw_value
+  # It flags correctly named top-level constants (main.swift, Package.swift), because Swift naming has no k prefix.
   - prefixed_toplevel_constant
   # It contradicts no_empty_block, which rejects the empty deinit it asks for.
   - required_deinit
@@ -50,5 +53,5 @@ opening_brace:
   ignore_multiline_type_headers: true
 
 excluded:
-  - build
+  - "**/build"
   - "**/.build"
