@@ -1,0 +1,23 @@
+# Every rule is on. `--enable all` overrides --disable, so the rules that are off by default are
+# listed in --enable instead (from `swiftformat --rules`, SwiftFormat 0.64.8), and each rule that is
+# off appears in neither list. A SwiftFormat upgrade re-checks that list.
+#
+# Rules that are off, each for its reason:
+# docComments: it turns a `//` comment above a declaration into a `///` doc comment, and doc comments are not allowed in this repo.
+# blockComments: it turns a block comment into line comments, which would let a banned block comment through the formatter.
+# markTypes: it adds `// MARK:` comments above types.
+--enable acronyms,blankLineAfterSwitchCase,blankLinesAfterGuardStatements,commonTypos,emptyExtensions,forWhere,ifExpressions,isEmpty,noExplicitOwnership,noGuardInTests,organizeDeclarations,preferContains,preferCountWhere,preferExplicitFalse,preferFinalClasses,preferFirstWhere,preferFlatMap,preferLazyMap,preferMinOverSorted,preferStructSwiftTestingSuites,preferSwiftStringAPI,preferSwiftTesting,privateSwiftUIDynamicProperties,propertyTypes,redundantExtendedLifetime,redundantOverload,redundantSendable,singlePropertyPerLine,sortSwitchCases,testSuiteAccessControl,unusedPrivateDeclarations,urlMacro,validateTestCases,wrapCaseBodies,wrapClosureBodies,wrapDoBodies,wrapEnumCases,wrapFunctionBodies,wrapGuardStatementBodies,wrapIfExpressionBodies,wrapIfStatementBodies,wrapLoopBodies,wrapMultilineConditionalAssignment,wrapMultilineFunctionChains,wrapPropertyBodies,wrapSingleLineStrings,wrapSwitchCases
+--disable docComments
+
+--swift-version 6.4
+--language-mode 6
+--indent 4
+--max-width 100
+--header strip
+
+# organizeDeclarations orders members without inserting MARK comments.
+--mark-categories false
+--mark-types never
+--mark-extensions never
+
+--exclude build,.build

@@ -1,1 +1,2 @@
 [tools]
+swiftformat = "0.64.8"

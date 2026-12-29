@@ -9,9 +9,17 @@ help: ## Show this help
 xcode: ## Fail unless the selected Xcode is the one .xcode-version pins
 	@scripts/check-xcode.sh
 
+.PHONY: format
+format: ## Format every Swift file with SwiftFormat
+	@scripts/format.sh
+
+.PHONY: format-check
+format-check: ## Fail on any Swift file SwiftFormat would change
+	@scripts/format-check.sh
+
 .PHONY: build
 build: ## Clean build with warnings as errors; the log stays in build/xcodebuild.log
 	@scripts/build.sh
 
 .PHONY: check
-check: xcode build ## Run every quality gate, stopping at the first that fails
+check: xcode format-check build ## Run every quality gate, stopping at the first that fails

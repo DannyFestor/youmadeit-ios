@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: jdx/mise-action@v5
+
       - name: Select the pinned Xcode
         run: sudo xcode-select -s "/Applications/Xcode_$(cat .xcode-version).app"
 
