@@ -11,5 +11,5 @@ if [[ "${selected}" == "${pinned}" || "${selected}" == "${pinned}."* ]]; then
 fi
 
 echo "xcode: FAILED, the selected Xcode is ${selected:-none} but .xcode-version pins ${pinned}." >&2
-echo "Install Xcode ${pinned}, then select it: sudo xcode-select -s /Applications/Xcode-${pinned}.app" >&2
+echo "Install Xcode ${pinned}, then select it: sudo xcode-select -s <path to that Xcode.app>" >&2
 exit 1

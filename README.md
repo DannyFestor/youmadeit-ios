@@ -4,9 +4,9 @@ The iOS client for You Made It.
 
 ## Setup on a new machine
 
-1. Install [mise](https://mise.jdx.dev) and run `mise install` in this folder. It installs the tools the quality gates use; the list grows as gates are added.
-2. Install the Xcode version in `.xcode-version`, from [Apple's downloads](https://developer.apple.com/download/all/), and select it: `sudo xcode-select -s /Applications/Xcode-<version>.app`.
-3. Run `make check`. It fails first, saying so, when the selected Xcode isn't the pinned one.
+1. Install [mise](https://mise.jdx.dev) and run `mise install` in this folder. `mise.toml` lists the tools the quality gates use; it is empty until a gate needs one.
+2. Install the Xcode version in `.xcode-version` from [Apple's downloads](https://developer.apple.com/download/all/) and select it with `xcode-select -s`.
+3. Run `make check`. It fails first, with the selected and the pinned version, when the selected Xcode isn't the pinned one.
 
 The project is `YouMadeIt.xcodeproj` in Xcode's JSON project format (`project.xcproj`). Source files under `YouMadeIt/` join the app target on their own, so adding one never changes the project file.
 

@@ -25,23 +25,23 @@ else
     status=${PIPESTATUS[0]}
 fi
 
-findings="$(grep -E ': (error|warning): ' "${log}" | sort -u || true)"
+diagnostics="$(grep -E ': (error|warning): ' "${log}" | sort -u || true)"
 count=0
-if [[ -n "${findings}" ]]; then
-    count="$(printf '%s\n' "${findings}" | wc -l | tr -d ' ')"
+if [[ -n "${diagnostics}" ]]; then
+    count="$(printf '%s\n' "${diagnostics}" | wc -l | tr -d ' ')"
 fi
 
-if [[ -n "${AI_AGENT:-}" && -n "${findings}" ]]; then
-    printf '%s\n' "${findings}"
+if [[ -n "${AI_AGENT:-}" && -n "${diagnostics}" ]]; then
+    printf '%s\n' "${diagnostics}"
 fi
 
 if [[ ${status} -eq 0 ]]; then
-    echo "build: ok (${count} findings)"
+    echo "build: ok (${count} diagnostics)"
     exit 0
 fi
 
-if [[ -n "${AI_AGENT:-}" && -z "${findings}" ]]; then
+if [[ -n "${AI_AGENT:-}" && -z "${diagnostics}" ]]; then
     tail -n 20 "${log}"
 fi
-echo "build: FAILED (${count} findings, log in ${log})" >&2
+echo "build: FAILED (${count} diagnostics, log in ${log})" >&2
 exit 1
