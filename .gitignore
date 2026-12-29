@@ -5,4 +5,6 @@ CLAUDE.local.md
 .idea
 .vscode
 build/
+.build/
+.swiftpm/
 xcuserdata/
