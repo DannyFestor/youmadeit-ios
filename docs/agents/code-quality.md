@@ -20,7 +20,7 @@ The checkable standard for the iOS client. It enforces the cross-repo rubric in 
 
 SwiftFormat is the only formatter. `mise.toml` pins it to an exact version, and `.swiftformat` holds the config. `make format` applies it; `make format-check` runs `swiftformat . --lint` right after the Xcode gate. It covers every Swift file in the repo: the app sources, any local Swift package and the package manifests. The `build` and `.build` folders are excluded, and so will be the generated contract client once its folder exists.
 
-Every rule is on (`--enable all`), with max width 100 and a 4-space indent. Xcode's file header is stripped, and `organizeDeclarations` orders members without inserting `// MARK:` comments (`--mark-categories false`, `--mark-types never`, `--mark-extensions never`). Rules switched off, each with its reason in `.swiftformat`:
+Every rule is on, with max width 100 and a 4-space indent. `--enable all` would override `--disable`, so `.swiftformat` instead lists every rule that is off by default in `--enable` (from `swiftformat --rules`), leaving out the rules below. Upgrading SwiftFormat means re-reading `swiftformat --rules` and listing any new rule that is off by default. Xcode's file header is stripped, and `organizeDeclarations` orders members without inserting `// MARK:` comments (`--mark-categories false`, `--mark-types never`, `--mark-extensions never`). Rules switched off, each with its reason in `.swiftformat`:
 
 | Rule | Reason |
 | --- | --- |

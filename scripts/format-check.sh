@@ -6,10 +6,10 @@ cd "${root}" || exit 1
 
 output="$(mise exec -- swiftformat . --lint --relative-paths 2>&1)"
 status=$?
-diagnostics="$(grep -E ': (error|warning): ' <<< "${output}" || true)"
+diagnostics="$(grep -E ': (error|warning): ' <<< "${output}" | sort -u || true)"
 count=0
 if [[ -n "${diagnostics}" ]]; then
-    count="$(wc -l <<< "${diagnostics}" | tr -d ' ')"
+    count="$(printf '%s\n' "${diagnostics}" | wc -l | tr -d ' ')"
 fi
 
 if [[ -n "${AI_AGENT:-}" ]]; then
