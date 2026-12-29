@@ -2,7 +2,7 @@ import SyntaxCheck
 import Testing
 
 struct CommentCheckTests {
-    @Test func `reports adoc line comment on adeclaration`() {
+    @Test func `reports a doc line comment on a declaration`() {
         let source = #"""
         /// Says hello.
         func hello() {}
@@ -11,7 +11,7 @@ struct CommentCheckTests {
         #expect(findings(source) == [finding(1, .docComment)])
     }
 
-    @Test func `reports every line of adoc line comment`() {
+    @Test func `reports every line of a doc line comment`() {
         let source = #"""
         /// Says hello.
         /// Loudly.
@@ -21,7 +21,7 @@ struct CommentCheckTests {
         #expect(findings(source) == [finding(1, .docComment), finding(2, .docComment)])
     }
 
-    @Test func `reports adoc block comment`() {
+    @Test func `reports a doc block comment`() {
         let source = #"""
         /** Says hello. */
         func hello() {}
@@ -30,7 +30,7 @@ struct CommentCheckTests {
         #expect(findings(source) == [finding(1, .docComment)])
     }
 
-    @Test func `reports ablock comment in abody`() {
+    @Test func `reports a block comment in a body`() {
         let source = #"""
         func hello() {
             /* greet */
@@ -41,7 +41,7 @@ struct CommentCheckTests {
         #expect(findings(source) == [finding(2, .blockComment)])
     }
 
-    @Test func `reports ablock comment at the top level`() {
+    @Test func `reports a block comment at the top level`() {
         let source = #"""
         /* greeting */
         let greeting = "hello"
@@ -50,7 +50,7 @@ struct CommentCheckTests {
         #expect(findings(source) == [finding(1, .blockComment)])
     }
 
-    @Test func `reports atrailing block comment`() {
+    @Test func `reports a trailing block comment`() {
         let source = #"""
         let greeting = "hello" /* greet */
         """#
@@ -58,13 +58,13 @@ struct CommentCheckTests {
         #expect(findings(source) == [finding(1, .blockComment)])
     }
 
-    @Test func `reports adoc comment at the end of the file`() {
+    @Test func `reports a doc comment at the end of the file`() {
         let source = "let greeting = \"hello\"\n/// Dangling.\n"
 
         #expect(findings(source) == [finding(2, .docComment)])
     }
 
-    @Test func `ignores aline comment`() {
+    @Test func `ignores a line comment`() {
         let source = #"""
         // Says hello.
         func hello() {}
@@ -73,7 +73,7 @@ struct CommentCheckTests {
         #expect(findings(source).isEmpty)
     }
 
-    @Test func `ignores aline comment that contains ablock comment opener`() {
+    @Test func `ignores a line comment that contains a block comment opener`() {
         let source = #"""
         // see /* here
         func hello() {}
@@ -82,7 +82,7 @@ struct CommentCheckTests {
         #expect(findings(source).isEmpty)
     }
 
-    @Test func `ignores comment markers in anormal string`() {
+    @Test func `ignores comment markers in a normal string`() {
         let source = #"""
         let one = "/* not a comment */"
         let two = "/** nor this */"
@@ -93,7 +93,7 @@ struct CommentCheckTests {
         #expect(findings(source).isEmpty)
     }
 
-    @Test func `ignores comment markers in amultiline string`() {
+    @Test func `ignores comment markers in a multiline string`() {
         let source = #"""
         let text = """
         /* not a comment
@@ -106,7 +106,7 @@ struct CommentCheckTests {
         #expect(findings(source).isEmpty)
     }
 
-    @Test func `ignores comment markers in araw string`() {
+    @Test func `ignores comment markers in a raw string`() {
         let source = ##"""
         let text = #"/* not a comment */ and /** this */"#
         let more = #"""
@@ -118,7 +118,7 @@ struct CommentCheckTests {
         #expect(findings(source).isEmpty)
     }
 
-    @Test func `ignores afile without comments`() {
+    @Test func `ignores a file without comments`() {
         let source = #"""
         struct Greeter {
             func hello() {

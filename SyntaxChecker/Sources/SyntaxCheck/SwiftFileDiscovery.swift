@@ -1,20 +1,36 @@
 import Foundation
 
-public enum SwiftFileDiscovery {
-    public static func swiftFiles(in paths: [String],
-                                  excluding excludedNames: [String]) -> [String]
-    {
-        let excluded = Set(excludedNames)
-        return paths.flatMap { swiftFiles(at: $0, excluding: excluded) }
+public struct MissingPathError: Error, Equatable, CustomStringConvertible {
+    public init(path: String) {
+        self.path = path
     }
 
-    private static func swiftFiles(at path: String, excluding excluded: Set<String>) -> [String] {
+    public let path: String
+
+    public var description: String {
+        "\(path): no such file or directory"
+    }
+}
+
+public enum SwiftFileDiscovery {
+    public static func swiftFiles(
+        in paths: [String],
+        excluding excludedNames: [String],
+    ) throws -> [String] {
+        let excluded = Set(excludedNames)
+        return try paths.flatMap { try swiftFiles(at: $0, excluding: excluded) }
+    }
+
+    private static func swiftFiles(
+        at path: String,
+        excluding excluded: Set<String>,
+    ) throws -> [String] {
         var isDirectory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory) else {
-            return []
+            throw MissingPathError(path: path)
         }
         guard isDirectory.boolValue else {
-            return path.hasSuffix(".swift") ? [path] : []
+            return isSwiftFile(path) ? [path] : []
         }
 
         return swiftFilesInDirectory(at: path, excluding: excluded)
@@ -33,10 +49,14 @@ public enum SwiftFileDiscovery {
             let name = (relativePath as NSString).lastPathComponent
             if excluded.contains(name) {
                 entries.skipDescendants()
-            } else if name.hasSuffix(".swift") {
+            } else if isSwiftFile(name) {
                 found.append(directory + "/" + relativePath)
             }
         }
         return found.sorted()
+    }
+
+    private static func isSwiftFile(_ path: String) -> Bool {
+        path.hasSuffix(".swift")
     }
 }

@@ -41,7 +41,11 @@ final class NestingCheck: SyntaxAnyVisitor {
         depths[depths.count - 1] += 1
         if depths[depths.count - 1] == Self.maximumDepth + 1 {
             let line = converter.location(for: node.positionAfterSkippingLeadingTrivia).line
-            findings.append(Finding(file: file, line: line, rule: .nesting))
+            findings.append(Finding(
+                file: file,
+                line: line,
+                rule: .nesting(limit: Self.maximumDepth),
+            ))
         }
     }
 

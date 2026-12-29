@@ -50,13 +50,13 @@ struct NestingCheckTests {
         #expect(findings(source).isEmpty)
     }
 
-    @Test func `starts anew count in aclosure`() {
+    @Test func `starts a new count in a closure`() {
         let body = "items.forEach { item in\n" + nestedIfsInsideClosure(depth: 5) + "\n}"
 
         #expect(findings(nestedIfs(depth: 5, body: body)).isEmpty)
     }
 
-    @Test func `reports control flow six deep inside aclosure`() {
+    @Test func `reports control flow six deep inside a closure`() {
         let source = #"""
         func run() {
             items.forEach { item in
@@ -71,7 +71,7 @@ struct NestingCheckTests {
         #expect(findings(source) == [finding(4)])
     }
 
-    @Test func `starts anew count in anested function`() {
+    @Test func `starts a new count in a nested function`() {
         let body = "func inner() {\n" + nestedIfsInsideClosure(depth: 5) + "\n}"
 
         #expect(findings(nestedIfs(depth: 5, body: body)).isEmpty)
@@ -88,7 +88,7 @@ struct NestingCheckTests {
     }
 
     private func finding(_ line: Int) -> Finding {
-        Finding(file: "Sample.swift", line: line, rule: .nesting)
+        Finding(file: "Sample.swift", line: line, rule: .nesting(limit: 5))
     }
 
     private func nestedIfs(depth: Int, body: String = "print(1)") -> String {

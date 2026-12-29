@@ -8,7 +8,7 @@ public struct Finding: Equatable, Sendable, CustomStringConvertible {
     public enum Rule: Equatable, Sendable {
         case docComment
         case blockComment
-        case nesting
+        case nesting(limit: Int)
     }
 
     public let file: String
@@ -29,9 +29,9 @@ public struct Finding: Equatable, Sendable, CustomStringConvertible {
             said.
             """
 
-        case .nesting:
+        case let .nesting(limit):
             """
-            Control flow is nested more than \(NestingCheck.maximumDepth) deep: extract the inner \
+            Control flow is nested more than \(limit) deep: extract the inner \
             levels into a function.
             """
         }

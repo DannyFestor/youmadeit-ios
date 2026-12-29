@@ -42,7 +42,7 @@ Xcode can't format on save, so run `make format` after editing in Xcode.
 - Block comments: `/* */`.
 - Control flow (`if`, `guard`, `for`, `while`, `repeat`, `switch`, `do`) nested more than 5 deep within one function body. An `else if` chain counts as one level; a closure or a nested function starts its own count.
 
-Each finding prints `file:line: message`, and the message points to a rename or an extraction. The checker covers the app sources (`YouMadeIt`) and the package itself, and skips every directory named `build` or `.build`. A `--exclude <directory name>` argument skips a directory at any depth; the generated contract client's folder goes into `scripts/syntax-check.sh` once it exists. `make syntax-tests` runs the checker's tests first, then `make syntax-check` runs the checker.
+Each finding prints `file:line: message`, and the message points to a rename or an extraction. The checker covers the app sources (`YouMadeIt`) and the package itself, and skips every directory named `build` or `.build`. A `--exclude <directory name>` argument skips a directory at any depth; the generated contract client's folder goes into `scripts/syntax-check.sh` once it exists. A path that doesn't exist, or no path at all, is an error (exit 2), so a mistyped path in the script can't make the gate pass on nothing. `make syntax-tests` runs the checker's tests first, then `make syntax-check` runs the checker.
 
 ### Compiler
 
