@@ -4,3 +4,5 @@ CLAUDE.local.md
 .DS_Store
 .idea
 .vscode
+build/
+xcuserdata/
