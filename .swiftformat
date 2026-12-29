@@ -1,0 +1,22 @@
+# Every rule is on; a rule below is off for the reason on the line above it.
+--enable all
+
+--swift-version 6.4
+--language-mode 6
+--indent 4
+--max-width 100
+--header strip
+
+# organizeDeclarations orders members without inserting MARK comments.
+--mark-categories false
+--mark-types never
+--mark-extensions never
+
+# It turns a `//` comment above a declaration into a `///` doc comment, and doc comments are not allowed in this repo.
+--disable docComments
+# It turns a block comment into line comments, which would let a banned block comment through the formatter.
+--disable blockComments
+# It adds `// MARK:` comments above types.
+--disable markTypes
+
+--exclude build,.build

@@ -9,11 +9,28 @@ The checkable standard for the iOS client. It enforces the cross-repo rubric in 
 | Gate | Command | Fails on |
 | --- | --- | --- |
 | Xcode | `make xcode` (`scripts/check-xcode.sh`) | the selected Xcode isn't the version `.xcode-version` pins |
+| Format | `make format-check` (`scripts/format-check.sh`) | a Swift file SwiftFormat would change |
 | Compiler | `make build` (`scripts/build.sh`) | any Swift or Clang warning or error in a clean build |
 
 ### Xcode
 
 `.xcode-version` pins the Xcode that builds the app. The gate runs first, so a build on the wrong compiler never starts.
+
+### Format
+
+SwiftFormat is the only formatter. `mise.toml` pins it to an exact version, and `.swiftformat` holds the config. `make format` applies it; `make format-check` runs `swiftformat . --lint` right after the Xcode gate. It covers every Swift file in the repo: the app sources, any local Swift package and the package manifests. The `build` and `.build` folders are excluded, and so will be the generated contract client once its folder exists.
+
+Every rule is on (`--enable all`), with max width 100 and a 4-space indent. Xcode's file header is stripped, and `organizeDeclarations` orders members without inserting `// MARK:` comments (`--mark-categories false`, `--mark-types never`, `--mark-extensions never`). Rules switched off, each with its reason in `.swiftformat`:
+
+| Rule | Reason |
+| --- | --- |
+| `docComments` | it turns a `//` comment above a declaration into a `///` doc comment |
+| `blockComments` | it turns a block comment into line comments, which would let a banned block comment through |
+| `markTypes` | it adds `// MARK:` comments above types |
+
+Any rule switched off later carries a one-line reason in `.swiftformat` and a row here.
+
+Xcode can't format on save, so run `make format` after editing in Xcode.
 
 ### Compiler
 
